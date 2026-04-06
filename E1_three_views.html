@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E1 Climate — Three Views</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #f7f6f3;
+  --surface:   #ffffff;
+  --border:    #e3e1db;
+  --border-md: #c8c5bc;
+  --text:      #181715;
+  --text-mid:  #48453f;
+  --text-muted:#8a877f;
+  --accent:    #1a4f35;
+  --accent-lt: #e8f3ed;
+  --r:         8px;
+  --r-lg:      12px;
+  --panel:     380px;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── Shell ── */
+.shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* ── Top nav ── */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  padding: 0 20px;
+  gap: 0;
+}
+
+.nav-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 20px 10px 0;
+  border-right: 1px solid var(--border);
+  margin-right: 20px;
+  flex-shrink: 0;
+}
+
+.nav-brand h1 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -.01em;
+}
+
+.nav-brand p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.nav-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex: 1;
+}
+
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 18px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .12s;
+  text-align: left;
+  gap: 1px;
+}
+
+.tab-btn:hover { background: var(--bg); }
+
+.tab-btn.active {
+  border-bottom-color: var(--accent);
+  background: var(--bg);
+}
+
+.tab-btn .tab-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mid);
+}
+
+.tab-btn.active .tab-name { color: var(--accent); }
+
+.tab-btn .tab-desc {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ctx-pill {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--accent-lt);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Body layout ── */
+.body { display: flex; flex: 1; overflow: hidden; }
+
+/* ── Views ── */
+.view { display: none; flex: 1; overflow: hidden; }
+.view.active { display: flex; }
+
+/* ── Shared sidebar ── */
+.sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sb-section h3 {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+}
+
+.search-box {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  font-size: 12px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+
+.search-box:focus { border-color: var(--accent); }
+
+.filter-list { display: flex; flex-direction: column; gap: 3px; }
+
+.f-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: var(--r);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-mid);
+  text-align: left;
+  width: 100%;
+  transition: background .1s;
+}
+
+.f-btn:hover { background: var(--bg); }
+.f-btn.on { background: var(--bg); font-weight: 600; color: var(--text); }
+
+.f-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.f-ct { margin-left: auto; font-size: 10px; color: var(--text-muted); font-weight: 400; }
+
+.dl-btn {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: transparent;
+  font-size: 11px;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: border-color .12s, color .12s;
+}
+
+.dl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Main canvas ── */
+.canvas {
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  min-width: 0;
+}
+
+/* ── Detail panel ── */
+.detail-panel {
+  width: var(--panel);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(100%);
+  transition: transform .18s ease;
+}
+
+.detail-panel.open { transform: translateX(0); }
+
+.dp-head {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.dp-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dp-term { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.2; }
+
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+  padding: 1px;
+}
+
+.close-btn:hover { color: var(--text); }
+
+.dp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dp-meta strong { color: var(--text); font-weight: 600; }
+
+.dp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dp-section h4 {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.dp-section p { font-size: 12px; color: var(--text-mid); line-height: 1.6; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  letter-spacing: .04em;
+}
+
+.b-hi  { background: #f0fdf4; color: #14532d; }
+.b-med { background: #eff6ff; color: #1e3a8a; }
+.b-lo  { background: #fefce8; color: #713f12; }
+.b-nil { background: #f9fafb; color: #374151; }
+
+/* ── VIEW 1: OPPORTUNITY LADDER ── */
+#v1 { flex-direction: row; }
+
+.ladder-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 780px;
+}
+
+.ladder-header {
+  display: grid;
+  grid-template-columns: 26px 1fr 90px 70px 70px 70px;
+  gap: 8px;
+  padding: 0 10px 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: .04em;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+
+.ladder-row {
+  display: grid;
+  grid-template-columns: 26px 1fr 90px 70px 70px 70px;
+  gap: 8px;
+  padding: 9px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  align-items: center;
+  cursor: pointer;
+  transition: border-color .12s, box-shadow .12s;
+}
+
+.ladder-row:hover { border-color: var(--border-md); }
+.ladder-row.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-lt); }
+
+.l-rank {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.l-term { font-size: 13px; font-weight: 500; color: var(--text); }
+
+.l-bar-wrap { display: flex; align-items: center; gap: 6px; }
+
+.l-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.l-bar-fill { height: 100%; border-radius: 3px; }
+
+.l-score { font-size: 11px; font-weight: 600; color: var(--text-mid); min-width: 28px; text-align: right; }
+
+.l-stat { font-size: 11px; color: var(--text-muted); text-align: center; }
+.l-stat strong { color: var(--text-mid); font-weight: 600; display: block; }
+
+/* ── VIEW 2: HEATMAP ── */
+#v2 { flex-direction: row; }
+
+.heatmap-scroll { overflow: auto; flex: 1; padding: 20px; }
+
+.heatmap-table {
+  border-collapse: collapse;
+  font-size: 11px;
+  min-width: 600px;
+}
+
+.hm-th-corner { width: 120px; }
+
+.hm-company-head {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  padding: 8px 4px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-mid);
+  text-align: left;
+  height: 88px;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.hm-term-head {
+  padding: 6px 10px 6px 0;
+  font-size: 11px;
+  color: var(--text-mid);
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: right;
+  cursor: pointer;
+}
+
+.hm-term-head:hover { color: var(--accent); }
+
+.hm-cell {
+  width: 32px;
+  height: 32px;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  position: relative;
+  border: 2px solid transparent;
+  transition: border-color .1s;
+}
+
+.hm-cell:hover { border-color: var(--text-mid); z-index: 2; }
+.hm-cell.selected { border-color: var(--text) !important; z-index: 3; }
+
+.hm-inner {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  margin: auto;
+}
+
+.hm-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hm-leg-item { display: flex; align-items: center; gap: 5px; }
+.hm-leg-swatch { width: 16px; height: 16px; border-radius: 3px; }
+
+/* ── VIEW 3: SIGNAL PROFILE ── */
+#v3 { flex-direction: row; }
+
+.signal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 820px;
+}
+
+.sig-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: border-color .1s;
+  min-height: 46px;
+}
+
+.sig-row:hover { border-color: var(--border-md); }
+.sig-row.selected { border-color: var(--accent); background: var(--accent-lt); }
+
+.sig-term {
+  width: 140px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.sig-dots {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  min-height: 28px;
+}
+
+.sig-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sig-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+  flex-shrink: 0;
+  width: 90px;
+}
+
+.sig-avg { font-size: 11px; font-weight: 600; color: var(--text-mid); }
+.sig-vol { font-size: 10px; color: var(--text-muted); }
+
+.sig-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.sig-header .sh-term { width: 140px; flex-shrink: 0; }
+.sig-header .sh-dots { flex: 1; }
+.sig-header .sh-stats { width: 90px; text-align: right; }
+
+/* ── Signal distribution bar in detail panel ── */
+.dist-bar {
+  display: flex;
+  height: 20px;
+  border-radius: 4px;
+  overflow: hidden;
+  gap: 1px;
+  margin-top: 6px;
+}
+
+.dist-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  transition: flex .2s;
+}
+
+.snippet-list { display: flex; flex-direction: column; gap: 8px; }
+
+.snippet-card {
+  background: var(--bg);
+  border-radius: var(--r);
+  padding: 9px 11px;
+  border-left: 3px solid var(--border-md);
+}
+
+.snippet-card.q3 { border-left-color: #15803d; }
+.snippet-card.q2 { border-left-color: #1d4ed8; }
+.snippet-card.q1 { border-left-color: var(--border-md); }
+
+.snippet-text { font-size: 11.5px; line-height: 1.55; color: var(--text); margin-bottom: 5px; }
+
+.snippet-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ── Tooltip ── */
+#tooltip {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid var(--border-md);
+  border-radius: var(--r-lg);
+  padding: 10px 12px;
+  min-width: 160px;
+  max-width: 240px;
+  font-size: 11.5px;
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity .1s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.09);
+}
+
+#tooltip.show { opacity: 1; }
+
+.tt-term { font-weight: 600; font-size: 12.5px; margin-bottom: 5px; }
+.tt-row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-mid); }
+.tt-row:last-of-type { border-bottom: none; }
+.tt-row strong { color: var(--text); font-weight: 600; }
+
+/* ── Misc ── */
+.empty-panel { text-align: center; padding: 3rem 1rem; font-size: 12px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-brand">
+    <h1>E1 Climate Communications</h1>
+    <p>Peer benchmarking &middot; 11 companies &middot; 813 mentions</p>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchView(0)">
+      <span class="tab-name">View 1 &mdash; Opportunity Ladder</span>
+      <span class="tab-desc">Ranked by strategic potential</span>
+    </button>
+    <button class="tab-btn" onclick="switchView(1)">
+      <span class="tab-name">View 2 &mdash; Coverage Heatmap</span>
+      <span class="tab-desc">Company × term quality grid</span>
+    </button>
+    <button class="tab-btn" onclick="switchView(2)">
+      <span class="tab-name">View 3 &mdash; Signal Profile</span>
+      <span class="tab-desc">Raw quality distribution per term</span>
+    </button>
+  </div>
+  <div class="nav-right">
+    <span class="ctx-pill">E1 &middot; Climate Change</span>
+  </div>
+</nav>
+
+<!-- ── BODY ── -->
+<div class="body">
+
+<!-- ════════════ VIEW 1: OPPORTUNITY LADDER ════════════ -->
+<div class="view active" id="v1">
+
+  <aside class="sidebar">
+    <div class="sb-section">
+      <h3>Search</h3>
+      <input class="search-box" id="v1-search" placeholder="Filter terms…" oninput="renderLadder()">
+    </div>
+    <div class="sb-section">
+      <h3>Score threshold</h3>
+      <div class="filter-list">
+        <button class="f-btn on" data-thresh="0"  onclick="setLadderThresh(this)">All terms</button>
+        <button class="f-btn"    data-thresh="65" onclick="setLadderThresh(this)">Score &ge; 65</button>
+        <button class="f-btn"    data-thresh="70" onclick="setLadderThresh(this)">Score &ge; 70</button>
+        <button class="f-btn"    data-thresh="75" onclick="setLadderThresh(this)">Score &ge; 75</button>
+      </div>
+    </div>
+    <div class="sb-section">
+      <h3>About this score</h3>
+      <p style="font-size:11px;color:var(--text-muted);line-height:1.6">
+        Weighted composite:<br>
+        <strong style="color:var(--text-mid)">40%</strong> coverage gap<br>
+        <strong style="color:var(--text-mid)">35%</strong> quality ceiling<br>
+        <strong style="color:var(--text-mid)">25%</strong> avg quality gap<br><br>
+        Higher = fewer peers address it well = more room to differentiate.
+      </p>
+    </div>
+    <div class="sb-section">
+      <button class="dl-btn" onclick="downloadLadderCSV()">&#8659; Download as CSV</button>
+    </div>
+  </aside>
+
+  <div class="canvas" id="v1-canvas">
+    <div class="ladder-wrap" id="ladder-wrap">
+      <div class="ladder-header">
+        <span>#</span>
+        <span>Term</span>
+        <span>Opportunity score</span>
+        <span style="text-align:center">Companies</span>
+        <span style="text-align:center">Avg quality</span>
+        <span style="text-align:center">Volume</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="v1-panel">
+    <div class="dp-head">
+      <div class="dp-head-row">
+        <div class="dp-term" id="v1-pterm">—</div>
+        <button class="close-btn" onclick="closePanel('v1')">&#215;</button>
+      </div>
+      <div class="dp-meta" id="v1-pmeta"></div>
+    </div>
+    <div class="dp-body" id="v1-pbody">
+      <div class="empty-panel">Select a term to explore details</div>
+    </div>
+  </div>
+
+</div><!-- /v1 -->
+
+<!-- ════════════ VIEW 2: HEATMAP ════════════ -->
+<div class="view" id="v2">
+
+  <aside class="sidebar">
+    <div class="sb-section">
+      <h3>Color key</h3>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid)">
+          <div style="width:16px;height:16px;border-radius:3px;background:#15803d;opacity:.85"></div>
+          Score 3 &mdash; strong
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid)">
+          <div style="width:16px;height:16px;border-radius:3px;background:#1d4ed8;opacity:.7"></div>
+          Score 2 &mdash; present
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid)">
+          <div style="width:16px;height:16px;border-radius:3px;background:#888780;opacity:.35"></div>
+          Score 1 &mdash; weak
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid)">
+          <div style="width:16px;height:16px;border-radius:3px;background:var(--bg);border:1px solid var(--border)"></div>
+          Not mentioned
+        </div>
+      </div>
+    </div>
+    <div class="sb-section">
+      <h3>Sort terms by</h3>
+      <div class="filter-list">
+        <button class="f-btn on" data-hmsort="avg" onclick="setHMSort(this)">Avg quality</button>
+        <button class="f-btn" data-hmsort="coverage" onclick="setHMSort(this)">Coverage (# cos)</button>
+        <button class="f-btn" data-hmsort="alpha" onclick="setHMSort(this)">Alphabetical</button>
+      </div>
+    </div>
+    <div class="sb-section">
+      <h3>Reading tip</h3>
+      <p style="font-size:11px;color:var(--text-muted);line-height:1.6">
+        Click any cell to see that company's treatment of the term. Click a term name to see the full peer picture.
+      </p>
+    </div>
+  </aside>
+
+  <div class="heatmap-scroll" id="v2-canvas">
+    <table class="heatmap-table" id="heatmap-table"></table>
+  </div>
+
+  <div class="detail-panel" id="v2-panel">
+    <div class="dp-head">
+      <div class="dp-head-row">
+        <div class="dp-term" id="v2-pterm">—</div>
+        <button class="close-btn" onclick="closePanel('v2')">&#215;</button>
+      </div>
+      <div class="dp-meta" id="v2-pmeta"></div>
+    </div>
+    <div class="dp-body" id="v2-pbody">
+      <div class="empty-panel">Click a cell or term to explore</div>
+    </div>
+  </div>
+
+</div><!-- /v2 -->
+
+<!-- ════════════ VIEW 3: SIGNAL PROFILE ════════════ -->
+<div class="view" id="v3">
+
+  <aside class="sidebar">
+    <div class="sb-section">
+      <h3>Search</h3>
+      <input class="search-box" id="v3-search" placeholder="Filter terms…" oninput="renderSignal()">
+    </div>
+    <div class="sb-section">
+      <h3>Sort by</h3>
+      <div class="filter-list">
+        <button class="f-btn on" data-sigsort="avg"   onclick="setSigSort(this)">Avg quality</button>
+        <button class="f-btn"    data-sigsort="vol"   onclick="setSigSort(this)">Volume</button>
+        <button class="f-btn"    data-sigsort="high"  onclick="setSigSort(this)">% high quality</button>
+        <button class="f-btn"    data-sigsort="alpha" onclick="setSigSort(this)">Alphabetical</button>
+      </div>
+    </div>
+    <div class="sb-section">
+      <h3>Dot legend</h3>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid)">
+          <div style="width:8px;height:8px;border-radius:50%;background:#15803d"></div>Score 3 — strong
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid)">
+          <div style="width:8px;height:8px;border-radius:50%;background:#1d4ed8;opacity:.7"></div>Score 2 — present
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid)">
+          <div style="width:8px;height:8px;border-radius:50%;background:#b45309;opacity:.5"></div>Score 1 — weak
+        </div>
+      </div>
+      <p style="font-size:10px;color:var(--text-muted);margin-top:8px;line-height:1.5">Each dot = one mention. Capped at 80 dots for readability.</p>
+    </div>
+  </aside>
+
+  <div class="canvas" id="v3-canvas">
+    <div class="signal-wrap" id="signal-wrap">
+      <div class="sig-header">
+        <span class="sh-term">Term</span>
+        <span class="sh-dots">Quality distribution (each dot = 1 mention)</span>
+        <span class="sh-stats" style="text-align:right">Avg &middot; Vol</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="v3-panel">
+    <div class="dp-head">
+      <div class="dp-head-row">
+        <div class="dp-term" id="v3-pterm">—</div>
+        <button class="close-btn" onclick="closePanel('v3')">&#215;</button>
+      </div>
+      <div class="dp-meta" id="v3-pmeta"></div>
+    </div>
+    <div class="dp-body" id="v3-pbody">
+      <div class="empty-panel">Select a term to explore details</div>
+    </div>
+  </div>
+
+</div><!-- /v3 -->
+
+</div><!-- /.body -->
+</div><!-- /.shell -->
+
+<div id="tooltip"></div>
+
+<script>
+/* ════════ DATA ════════ */
+const DATA = {"companies":["3M","Amcor","Ansell","DuPont","Ecolab","Henkel","LANXESS","Saint-Gobain","Solvay","Toray","Wacker"],"heatmap_terms":["climate disclosure","climate policy","net zero","carbon intensity","climate strategy","PPA","Scope 1","renewable energy","Scope 2","Scope 3","emissions reduction","climate risk","climate targets","energy efficiency","scenario analysis"],"heatmap":{"3M":{"climate disclosure":0,"climate policy":0,"net zero":0,"carbon intensity":0,"climate strategy":0,"PPA":0,"Scope 1":0,"renewable energy":1,"Scope 2":0,"Scope 3":1,"emissions reduction":2,"climate risk":2,"climate targets":1,"energy efficiency":2,"scenario analysis":0},"Amcor":{"climate disclosure":0,"climate policy":0,"net zero":2,"carbon intensity":0,"climate strategy":2,"PPA":0,"Scope 1":2,"renewable energy":2,"Scope 2":2,"Scope 3":2,"emissions reduction":3,"climate risk":1,"climate targets":0,"energy efficiency":2,"scenario analysis":0},"Ansell":{"climate disclosure":2,"climate policy":0,"net zero":1,"carbon intensity":0,"climate strategy":0,"PPA":0,"Scope 1":2,"renewable energy":3,"Scope 2":0,"Scope 3":2,"emissions reduction":2,"climate risk":2,"climate targets":2,"energy efficiency":1,"scenario analysis":1},"DuPont":{"climate disclosure":0,"climate policy":0,"net zero":2,"carbon intensity":0,"climate strategy":1,"PPA":0,"Scope 1":0,"renewable energy":2,"Scope 2":0,"Scope 3":2,"emissions reduction":2,"climate risk":2,"climate targets":1,"energy efficiency":2,"scenario analysis":1},"Ecolab":{"climate disclosure":0,"climate policy":2,"net zero":3,"carbon intensity":1,"climate strategy":0,"PPA":0,"Scope 1":1,"renewable energy":2,"Scope 2":1,"Scope 3":2,"emissions reduction":2,"climate risk":0,"climate targets":1,"energy efficiency":1,"scenario analysis":0},"Henkel":{"climate disclosure":0,"climate policy":0,"net zero":2,"carbon intensity":0,"climate strategy":2,"PPA":0,"Scope 1":2,"renewable energy":1,"Scope 2":0,"Scope 3":2,"emissions reduction":2,"climate risk":1,"climate targets":2,"energy efficiency":2,"scenario analysis":1},"LANXESS":{"climate disclosure":0,"climate policy":0,"net zero":3,"carbon intensity":0,"climate strategy":0,"PPA":0,"Scope 1":2,"renewable energy":1,"Scope 2":0,"Scope 3":2,"emissions reduction":0,"climate risk":2,"climate targets":0,"energy efficiency":1,"scenario analysis":0},"Saint-Gobain":{"climate disclosure":0,"climate policy":0,"net zero":2,"carbon intensity":0,"climate strategy":0,"PPA":0,"Scope 1":2,"renewable energy":2,"Scope 2":0,"Scope 3":2,"emissions reduction":2,"climate risk":2,"climate targets":2,"energy efficiency":2,"scenario analysis":0},"Solvay":{"climate disclosure":0,"climate policy":0,"net zero":0,"carbon intensity":0,"climate strategy":0,"PPA":0,"Scope 1":1,"renewable energy":2,"Scope 2":0,"Scope 3":2,"emissions reduction":2,"climate risk":2,"climate targets":0,"energy efficiency":1,"scenario analysis":1},"Toray":{"climate disclosure":0,"climate policy":0,"net zero":2,"carbon intensity":2,"climate strategy":0,"PPA":0,"Scope 1":2,"renewable energy":2,"Scope 2":0,"Scope 3":2,"emissions reduction":2,"climate risk":3,"climate targets":2,"energy efficiency":2,"scenario analysis":2},"Wacker":{"climate disclosure":0,"climate policy":0,"net zero":3,"carbon intensity":0,"climate strategy":0,"PPA":2,"Scope 1":1,"renewable energy":2,"Scope 2":1,"Scope 3":2,"emissions reduction":0,"climate risk":1,"climate targets":0,"energy efficiency":1,"scenario analysis":1}},"opp_ranked":[["PPA",{"score":78.4,"n_co":1,"avg":1.5,"max_q":2,"vol":2}],["carbon intensity",{"score":73.6,"n_co":2,"avg":1.6,"max_q":2,"vol":5}],["Scope 2",{"score":73.3,"n_co":3,"avg":1.33,"max_q":2,"vol":9}],["carbon accounting",{"score":73.0,"n_co":1,"avg":1.0,"max_q":1,"vol":3}],["process emissions",{"score":73.0,"n_co":1,"avg":1.0,"max_q":1,"vol":1}],["climate disclosure",{"score":72.2,"n_co":1,"avg":2.0,"max_q":2,"vol":1}],["climate policy",{"score":72.2,"n_co":1,"avg":2.0,"max_q":2,"vol":1}],["climate strategy",{"score":71.2,"n_co":3,"avg":1.5,"max_q":2,"vol":6}],["carbon offsets",{"score":65.8,"n_co":3,"avg":1.0,"max_q":1,"vol":4}],["scenario analysis",{"score":65.3,"n_co":6,"avg":1.1,"max_q":2,"vol":10}],["emissions reduction",{"score":63.4,"n_co":9,"avg":1.31,"max_q":3,"vol":58}],["carbon removal",{"score":62.1,"n_co":4,"avg":1.0,"max_q":1,"vol":5}],["supplier decarbonization",{"score":62.1,"n_co":4,"avg":1.0,"max_q":1,"vol":9}],["climate risk",{"score":60.8,"n_co":10,"avg":1.23,"max_q":3,"vol":40}],["climate targets",{"score":60.2,"n_co":7,"avg":1.21,"max_q":2,"vol":19}],["electrification",{"score":58.5,"n_co":5,"avg":1.0,"max_q":1,"vol":6}],["climate roadmap",{"score":58.4,"n_co":8,"avg":1.07,"max_q":2,"vol":45}],["net zero",{"score":55.6,"n_co":9,"avg":1.93,"max_q":3,"vol":29}],["renewable energy",{"score":55.5,"n_co":11,"avg":1.36,"max_q":3,"vol":86}],["Scope 1",{"score":50.6,"n_co":9,"avg":1.4,"max_q":2,"vol":47}],["process efficiency",{"score":47.6,"n_co":8,"avg":1.0,"max_q":1,"vol":11}],["greenhouse gas emissions",{"score":47.3,"n_co":11,"avg":1.08,"max_q":2,"vol":249}],["energy efficiency",{"score":45.9,"n_co":11,"avg":1.2,"max_q":2,"vol":51}],["Scope 3",{"score":44.4,"n_co":11,"avg":1.32,"max_q":2,"vol":82}],["transition fuels",{"score":43.9,"n_co":9,"avg":1.0,"max_q":1,"vol":34}]],"sig_dist":{"energy efficiency":{"1":41,"2":10,"3":0,"total":51,"avg":1.2,"max":2},"emissions reduction":{"1":42,"2":14,"3":2,"total":58,"avg":1.31,"max":3},"climate risk":{"1":32,"2":7,"3":1,"total":40,"avg":1.23,"max":3},"climate targets":{"1":15,"2":4,"3":0,"total":19,"avg":1.21,"max":2},"greenhouse gas emissions":{"1":228,"2":21,"3":0,"total":249,"avg":1.08,"max":2},"process efficiency":{"1":11,"2":0,"3":0,"total":11,"avg":1.0,"max":1},"carbon removal":{"1":5,"2":0,"3":0,"total":5,"avg":1.0,"max":1},"Scope 3":{"1":56,"2":26,"3":0,"total":82,"avg":1.32,"max":2},"renewable energy":{"1":56,"2":29,"3":1,"total":86,"avg":1.36,"max":3},"transition fuels":{"1":34,"2":0,"3":0,"total":34,"avg":1.0,"max":1},"net zero":{"1":7,"2":17,"3":5,"total":29,"avg":1.93,"max":3},"climate strategy":{"1":3,"2":3,"3":0,"total":6,"avg":1.5,"max":2},"Scope 2":{"1":6,"2":3,"3":0,"total":9,"avg":1.33,"max":2},"Scope 1":{"1":28,"2":19,"3":0,"total":47,"avg":1.4,"max":2},"supplier decarbonization":{"1":9,"2":0,"3":0,"total":9,"avg":1.0,"max":1},"climate disclosure":{"1":0,"2":1,"3":0,"total":1,"avg":2.0,"max":2},"scenario analysis":{"1":9,"2":1,"3":0,"total":10,"avg":1.1,"max":2},"electrification":{"1":6,"2":0,"3":0,"total":6,"avg":1.0,"max":1},"carbon accounting":{"1":3,"2":0,"3":0,"total":3,"avg":1.0,"max":1},"climate roadmap":{"1":42,"2":3,"3":0,"total":45,"avg":1.07,"max":2},"process emissions":{"1":1,"2":0,"3":0,"total":1,"avg":1.0,"max":1},"carbon offsets":{"1":4,"2":0,"3":0,"total":4,"avg":1.0,"max":1},"PPA":{"1":1,"2":1,"3":0,"total":2,"avg":1.5,"max":2},"carbon intensity":{"1":2,"2":3,"3":0,"total":5,"avg":1.6,"max":2},"climate policy":{"1":0,"2":1,"3":0,"total":1,"avg":2.0,"max":2}}};
+
+/* Peer examples (top snippets per term) */
+const EXAMPLES = {"net zero":[{"s":"Our actions have garnered an A- CDP Climate score and provide us with a clear pathway to achieving our commitment of net-zero emissions by 2050.","c":"DuPont","q":2},{"s":"Net Zero Value Chain: climate neutrality for the value chain by 2050. LANXESS also strives to achieve net zero status in its entire value chain by 2050.","c":"LANXESS","q":3},{"s":"Henkel's transition plan is a key component of the climate strategy, which provides for an end-to-end organizational and cultural shift toward net-zero.","c":"Henkel","q":2}],"renewable energy":[{"s":"As part of our strategy to increase renewable energy in our supply mix, we prioritise green energy whenever it is available from the regional electrical grid, despite higher incremental costs.","c":"Ansell","q":3},{"s":"We achieved progress in FY25 through a combination of direct power purchase agreements, virtual power purchase agreements and renewable energy certificates.","c":"Amcor","q":2}],"emissions reduction":[{"s":"Amcor remains on-track to achieve our near-term science-based targets — reduce Scope 3 emissions by 32% by 2033.","c":"Amcor","q":3},{"s":"To support our climate commitments, we have developed a Decarbonization Roadmap that outlines the key levers to reduce emissions across our global business.","c":"Amcor","q":2}],"climate risk":[{"s":"DuPont monitors the external price of carbon and uses carbon pricing systems to assess and manage climate-related risks and opportunities, enabling evaluation of the financial implications.","c":"DuPont","q":2},{"s":"Toray has identified the risks and opportunities arising from climate change by employing transition and physical scenarios.","c":"Toray","q":3}],"Scope 3":[{"s":"These efforts help reduce Scope 3 emissions associated with purchased goods and services, which represent the largest share of Amcor's total carbon footprint.","c":"Amcor","q":2}],"carbon intensity":[{"s":"Toray Industries is reliably meeting its legal mandate to reduce CO₂ emissions intensity by an average of at least 1% every year.","c":"Toray","q":2}],"climate strategy":[{"s":"Henkel's transition plan is a key component of the climate strategy, which provides for an end-to-end organizational and cultural shift toward net-zero.","c":"Henkel","q":2},{"s":"These commitments are designed to cap total emissions regardless of business growth and align our climate strategy with the global ambition to limit warming to 1.5°C.","c":"Amcor","q":2}],"climate disclosure":[{"s":"Climate risks are integrated and assessed in Ansell's Enterprise Risk Dashboard, scenario analysis framework and TCFD reporting.","c":"Ansell","q":2}],"climate policy":[{"s":"These include a diverse set of stakeholders which focus on water-related issues and climate mitigation to influence climate policy aligned with the Paris Agreement.","c":"Ecolab","q":2}],"scenario analysis":[{"s":"The entity shall use climate-related scenario analysis to assess its climate resilience using an approach that is commensurate with the entity's circumstances.","c":"Toray","q":2}],"Scope 1":[{"s":"We do not use emission offsets to meet our reduction targets, as we prefer to focus resources on initiatives to directly reduce our operational emissions.","c":"Amcor","q":2}],"Scope 2":[{"s":"These efforts directly reduce our Scope 2 emissions by replacing grid electricity with lower-carbon alternatives.","c":"Amcor","q":2}]};
+
+/* Interpretation text per term */
+const NOTES = {"PPA":"Only Wacker mentions PPAs as a distinct mechanism. Given PPAs are a primary lever for Scope 2 abatement, this is a structurally underdeveloped area across the peer set.","carbon intensity":"Only 2 companies use intensity-based metrics with specificity. Intensity targets may become expected disclosure — early investment here could establish a clear differentiation.","climate strategy":"Only 3 companies treat climate strategy as an explicit concept (vs. a list of actions). Strong opportunity to frame the overarching approach before peers develop standard language.","net zero":"9 of 11 peers mention net zero, but quality is the highest in the dataset — the few who do it well demonstrate it's possible to be specific and credible on this term.","greenhouse gas emissions":"The dominant noise term — 249 mentions but avg quality only 1.08. Ubiquitous in boilerplate, almost never framed with strategic intent.","climate disclosure":"Mentioned by only 1 peer with quality framing. As disclosure requirements increase, this will become a more expected term.","scenario analysis":"Mentioned by 6 companies but quality is low — mostly regulatory boilerplate. Few examples show genuine strategic scenario work embedded in business decisions.","emissions reduction":"All 9 companies that mention it have at least one strong example. The challenge is differentiation within a crowded, well-covered space.","climate risk":"10 of 11 peers cover climate risk, but mostly as a governance disclosure. Few connect risk assessment to actual capital allocation or strategic decisions."};
+
+/* Quadrant colors */
+function scoreColor(score) {
+  if (score >= 70) return '#15803d';
+  if (score >= 58) return '#1d4ed8';
+  return '#b45309';
+}
+
+function cellStyle(q) {
+  if (q === 3) return {bg:'#15803d', op:0.85, text:'#fff'};
+  if (q === 2) return {bg:'#1d4ed8', op:0.70, text:'#fff'};
+  if (q === 1) return {bg:'#888780', op:0.35, text:'#444'};
+  return {bg:'#f4f3f0', op:1, text:'transparent'};
+}
+
+/* ════════ TOOLTIP ════════ */
+const tt = document.getElementById('tooltip');
+
+function showTooltip(e, html) {
+  tt.innerHTML = html;
+  tt.classList.add('show');
+  moveTooltip(e);
+}
+
+function moveTooltip(e) {
+  const off = 14;
+  let x = e.clientX + off, y = e.clientY + off;
+  if (x + tt.offsetWidth  > window.innerWidth  - 8) x = e.clientX - tt.offsetWidth  - off;
+  if (y + tt.offsetHeight > window.innerHeight - 8) y = e.clientY - tt.offsetHeight - off;
+  tt.style.left = x + 'px'; tt.style.top = y + 'px';
+}
+
+function hideTooltip() { tt.classList.remove('show'); }
+
+/* ════════ VIEW SWITCHING ════════ */
+let currentView = 0;
+
+function switchView(i) {
+  document.querySelectorAll('.view').forEach((v,j) => v.classList.toggle('active', j===i));
+  document.querySelectorAll('.tab-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+  currentView = i;
+}
+
+/* ════════ PANEL ════════ */
+function closePanel(vid) {
+  document.getElementById(vid+'-panel').classList.remove('open');
+  document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+}
+
+function openPanel(vid, termEl, metaHtml, bodyHtml) {
+  document.getElementById(vid+'-pterm').textContent = termEl;
+  document.getElementById(vid+'-pmeta').innerHTML  = metaHtml;
+  document.getElementById(vid+'-pbody').innerHTML  = bodyHtml;
+  document.getElementById(vid+'-panel').classList.add('open');
+}
+
+function termPanelBody(term) {
+  const opp = DATA.opp_ranked.find(r => r[0] === term);
+  const sig  = DATA.sig_dist[term];
+  const note = NOTES[term] || '';
+  const exs  = EXAMPLES[term] || [];
+
+  let html = '';
+
+  if (note) {
+    html += `<div class="dp-section">
+      <h4>Analysis note</h4>
+      <p>${note}</p>
+    </div>`;
+  }
+
+  if (opp) {
+    const d = opp[1];
+    html += `<div class="dp-section">
+      <h4>Opportunity score breakdown</h4>
+      <p>Score <strong>${d.score}</strong> &mdash; ${d.n_co} of 11 companies address this, avg quality ${d.avg.toFixed(2)}/3, peak quality ${d.max_q}/3.</p>
+    </div>`;
+  }
+
+  if (sig) {
+    const tot = sig.total;
+    const p1 = Math.round(sig['1']/tot*100), p2 = Math.round(sig['2']/tot*100), p3 = Math.round(sig['3']/tot*100);
+    html += `<div class="dp-section">
+      <h4>Signal distribution (${tot} mentions)</h4>
+      <div class="dist-bar">
+        ${sig['3'] ? `<div class="dist-seg" style="flex:${sig['3']};background:#15803d">${p3}%</div>` : ''}
+        ${sig['2'] ? `<div class="dist-seg" style="flex:${sig['2']};background:#1d4ed8">${p2}%</div>` : ''}
+        ${sig['1'] ? `<div class="dist-seg" style="flex:${sig['1']};background:#b45309;opacity:.7">${p1}%</div>` : ''}
+      </div>
+      <p style="margin-top:6px;font-size:11px;color:var(--text-muted)">
+        Score&nbsp;3:&nbsp;${sig['3']}&nbsp;&nbsp;Score&nbsp;2:&nbsp;${sig['2']}&nbsp;&nbsp;Score&nbsp;1:&nbsp;${sig['1']}
+      </p>
+    </div>`;
+  }
+
+  if (exs.length) {
+    html += `<div class="dp-section"><h4>Peer examples</h4><div class="snippet-list">`;
+    exs.forEach(ex => {
+      html += `<div class="snippet-card q${ex.q}">
+        <div class="snippet-text">${ex.s}</div>
+        <div class="snippet-meta"><span>${ex.c}</span><span>Quality ${ex.q}/3</span></div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (!html) html = '<div class="empty-panel">No additional detail available for this term.</div>';
+  return html;
+}
+
+/* ════════ VIEW 1: LADDER ════════ */
+let ladderThresh = 0;
+
+function setLadderThresh(btn) {
+  document.querySelectorAll('[data-thresh]').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  ladderThresh = parseFloat(btn.dataset.thresh);
+  renderLadder();
+}
+
+function renderLadder() {
+  const q = document.getElementById('v1-search').value.toLowerCase();
+  const wrap = document.getElementById('ladder-wrap');
+
+  /* Clear existing rows (keep header) */
+  while (wrap.children.length > 1) wrap.removeChild(wrap.lastChild);
+
+  let rank = 0;
+  DATA.opp_ranked.forEach(([term, d]) => {
+    if (d.score < ladderThresh) return;
+    if (q && !term.toLowerCase().includes(q)) return;
+    rank++;
+
+    const maxScore = DATA.opp_ranked[0][1].score;
+    const barPct   = Math.round(d.score / maxScore * 100);
+    const col      = scoreColor(d.score);
+
+    const row = document.createElement('div');
+    row.className = 'ladder-row';
+    row.dataset.term = term;
+    row.innerHTML = `
+      <span class="l-rank">${rank}</span>
+      <span class="l-term">${term}</span>
+      <div class="l-bar-wrap">
+        <div class="l-bar-track">
+          <div class="l-bar-fill" style="width:${barPct}%;background:${col}"></div>
+        </div>
+        <span class="l-score" style="color:${col}">${d.score}</span>
+      </div>
+      <div class="l-stat"><strong>${d.n_co}</strong> of 11</div>
+      <div class="l-stat"><strong>${d.avg.toFixed(2)}</strong></div>
+      <div class="l-stat"><strong>${d.vol}</strong></div>
+    `;
+
+    row.addEventListener('click', () => {
+      document.querySelectorAll('.ladder-row').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+      const opp = DATA.opp_ranked.find(r => r[0] === term);
+      const meta = `<span>Opportunity score <strong>${d.score}</strong></span>
+        <span><strong>${d.n_co}</strong> companies</span>
+        <span>avg quality <strong>${d.avg.toFixed(2)}</strong></span>`;
+      openPanel('v1', term, meta, termPanelBody(term));
+    });
+
+    row.addEventListener('mouseenter', e => {
+      showTooltip(e, `<div class="tt-term">${term}</div>
+        <div class="tt-row"><span>Opportunity score</span><strong>${d.score}</strong></div>
+        <div class="tt-row"><span>Companies</span><strong>${d.n_co} / 11</strong></div>
+        <div class="tt-row"><span>Avg quality</span><strong>${d.avg.toFixed(2)} / 3</strong></div>
+        <div class="tt-row"><span>Peak quality</span><strong>${d.max_q} / 3</strong></div>
+        <div class="tt-row"><span>Volume</span><strong>${d.vol} mentions</strong></div>`);
+    });
+    row.addEventListener('mousemove', moveTooltip);
+    row.addEventListener('mouseleave', hideTooltip);
+
+    wrap.appendChild(row);
+  });
+
+  if (rank === 0) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'text-align:center;padding:2rem;font-size:12px;color:var(--text-muted)';
+    empty.textContent = 'No terms match current filters.';
+    wrap.appendChild(empty);
+  }
+}
+
+function downloadLadderCSV() {
+  const rows = [['rank','term','opportunity_score','n_companies','avg_quality','max_quality','volume']];
+  let r = 0;
+  DATA.opp_ranked.forEach(([term, d]) => {
+    if (d.score >= ladderThresh) {
+      r++;
+      rows.push([r, term, d.score, d.n_co, d.avg, d.max_q, d.vol]);
+    }
+  });
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([csv], {type:'text/csv'})),
+    download: 'E1_opportunity_ladder.csv'
+  });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ════════ VIEW 2: HEATMAP ════════ */
+let hmSort = 'avg';
+
+function setHMSort(btn) {
+  document.querySelectorAll('[data-hmsort]').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  hmSort = btn.dataset.hmsort;
+  renderHeatmap();
+}
+
+function sortedHMTerms() {
+  const terms = [...DATA.heatmap_terms];
+  if (hmSort === 'avg') {
+    return terms.sort((a,b) => (DATA.sig_dist[b]?.avg||0) - (DATA.sig_dist[a]?.avg||0));
+  }
+  if (hmSort === 'coverage') {
+    const count = t => DATA.companies.filter(c => DATA.heatmap[c][t] > 0).length;
+    return terms.sort((a,b) => count(b) - count(a));
+  }
+  return terms.sort();
+}
+
+function renderHeatmap() {
+  const table = document.getElementById('heatmap-table');
+  const terms = sortedHMTerms();
+  const cos   = DATA.companies;
+
+  let html = '<thead><tr><th class="hm-th-corner"></th>';
+  cos.forEach(c => {
+    html += `<th class="hm-company-head">${c}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  terms.forEach(term => {
+    html += `<tr>
+      <td class="hm-term-head" onclick="openTermFromHeatmap('${term.replace(/'/g,"\\'")}')">
+        ${term}
+      </td>`;
+
+    cos.forEach(co => {
+      const q = DATA.heatmap[co]?.[term] ?? 0;
+      const st = cellStyle(q);
+      const label = q > 0 ? q : '';
+      html += `<td class="hm-cell"
+        onmouseenter="hmCellHover(event,'${co}','${term.replace(/'/g,"\\'")}',${q})"
+        onmousemove="moveTooltip(event)"
+        onmouseleave="hideTooltip()"
+        onclick="openCellPanel('${co}','${term.replace(/'/g,"\\'")}',${q})">
+        <div class="hm-inner" style="background:${st.bg};opacity:${st.op}">
+          <span style="color:${st.text};opacity:1">${label}</span>
+        </div>
+      </td>`;
+    });
+
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function hmCellHover(e, co, term, q) {
+  const qLabel = {0:'not mentioned', 1:'weak (score 1)', 2:'present (score 2)', 3:'strong (score 3)'}[q];
+  showTooltip(e, `<div class="tt-term">${co}</div>
+    <div class="tt-row"><span>Term</span><strong>${term}</strong></div>
+    <div class="tt-row"><span>Quality</span><strong>${qLabel}</strong></div>
+    <div style="margin-top:6px;font-size:10px;color:var(--text-muted)">Click to see details</div>`);
+}
+
+function openTermFromHeatmap(term) {
+  document.querySelectorAll('.hm-cell.selected').forEach(c => c.classList.remove('selected'));
+  const opp = DATA.opp_ranked.find(r => r[0] === term);
+  const d = opp ? opp[1] : {};
+  const meta = opp
+    ? `<span>Opportunity score <strong>${d.score}</strong></span><span><strong>${d.n_co}</strong> companies</span><span>avg <strong>${d.avg.toFixed(2)}</strong></span>`
+    : `<span>Term: ${term}</span>`;
+  openPanel('v2', term, meta, termPanelBody(term));
+}
+
+function openCellPanel(co, term, q) {
+  document.querySelectorAll('.hm-cell.selected').forEach(c => c.classList.remove('selected'));
+
+  const qLabel = {0:'not mentioned', 1:'weak signal', 2:'present', 3:'strong signal'}[q];
+  const exs = (EXAMPLES[term] || []).filter(e => e.c === co || (co === '3M' && e.c === '3M'));
+
+  let body = `<div class="dp-section">
+    <h4>This company &times; this term</h4>
+    <p><strong>${co}</strong> addresses <em>${term}</em> with quality score <strong>${q > 0 ? q+'/3 — '+qLabel : 'not mentioned'}</strong>.</p>
+  </div>`;
+
+  if (exs.length) {
+    body += `<div class="dp-section"><h4>Their language</h4><div class="snippet-list">`;
+    exs.forEach(ex => {
+      body += `<div class="snippet-card q${ex.q}">
+        <div class="snippet-text">${ex.s}</div>
+        <div class="snippet-meta"><span>${ex.c}</span><span>Quality ${ex.q}/3</span></div>
+      </div>`;
+    });
+    body += `</div></div>`;
+  }
+
+  body += `<div class="dp-section">
+    <h4>Peer picture for "${term}"</h4>
+    <p>${termPanelBody(term).includes('Analysis') ? 'See below for full term analysis.' : ''}</p>
+    ${termPanelBody(term)}
+  </div>`;
+
+  openPanel('v2', `${co} · ${term}`, `<span>Quality <strong>${q > 0 ? q+'/3' : 'N/A'}</strong></span>`, body);
+}
+
+/* ════════ VIEW 3: SIGNAL PROFILE ════════ */
+let sigSort = 'avg';
+
+function setSigSort(btn) {
+  document.querySelectorAll('[data-sigsort]').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  sigSort = btn.dataset.sigsort;
+  renderSignal();
+}
+
+function sortedSigTerms(q) {
+  let terms = Object.keys(DATA.sig_dist);
+  if (q) terms = terms.filter(t => t.toLowerCase().includes(q));
+
+  if (sigSort === 'avg')   return terms.sort((a,b) => DATA.sig_dist[b].avg - DATA.sig_dist[a].avg);
+  if (sigSort === 'vol')   return terms.sort((a,b) => DATA.sig_dist[b].total - DATA.sig_dist[a].total);
+  if (sigSort === 'high')  return terms.sort((a,b) => {
+    const pctA = (DATA.sig_dist[a]['2'] + DATA.sig_dist[a]['3']) / DATA.sig_dist[a].total;
+    const pctB = (DATA.sig_dist[b]['2'] + DATA.sig_dist[b]['3']) / DATA.sig_dist[b].total;
+    return pctB - pctA;
+  });
+  return terms.sort();
+}
+
+function dotColor(q) {
+  return {1:'#b45309', 2:'#1d4ed8', 3:'#15803d'}[q] || '#888';
+}
+
+function dotOpacity(q) {
+  return {1:'.5', 2:'.8', 3:'1'}[q] || '.3';
+}
+
+function renderSignal() {
+  const q     = document.getElementById('v3-search').value.toLowerCase();
+  const terms = sortedSigTerms(q);
+  const wrap  = document.getElementById('signal-wrap');
+
+  while (wrap.children.length > 1) wrap.removeChild(wrap.lastChild);
+
+  terms.forEach(term => {
+    const d   = DATA.sig_dist[term];
+    const MAX_DOTS = 80;
+    const total = d.total;
+    const scale = total > MAX_DOTS ? MAX_DOTS / total : 1;
+
+    const n1 = Math.round(d['1'] * scale);
+    const n2 = Math.round(d['2'] * scale);
+    const n3 = Math.round(d['3'] * scale);
+
+    let dots = '';
+    for (let i = 0; i < n3; i++) dots += `<div class="sig-dot" style="background:#15803d"></div>`;
+    for (let i = 0; i < n2; i++) dots += `<div class="sig-dot" style="background:#1d4ed8;opacity:.8"></div>`;
+    for (let i = 0; i < n1; i++) dots += `<div class="sig-dot" style="background:#b45309;opacity:.5"></div>`;
+
+    const row = document.createElement('div');
+    row.className = 'sig-row';
+    row.dataset.term = term;
+    row.innerHTML = `
+      <div class="sig-term">${term}</div>
+      <div class="sig-dots">${dots}</div>
+      <div class="sig-stats">
+        <span class="sig-avg">${d.avg.toFixed(2)} avg</span>
+        <span class="sig-vol">${d.total} mentions</span>
+      </div>
+    `;
+
+    row.addEventListener('click', () => {
+      document.querySelectorAll('.sig-row').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+      const opp = DATA.opp_ranked.find(r => r[0] === term);
+      const oppScore = opp ? opp[1].score : '—';
+      const meta = `<span><strong>${d.total}</strong> mentions</span>
+        <span>avg <strong>${d.avg.toFixed(2)}</strong></span>
+        <span>peak <strong>${d.max}</strong></span>
+        ${opp ? `<span>opp score <strong>${oppScore}</strong></span>` : ''}`;
+      openPanel('v3', term, meta, termPanelBody(term));
+    });
+
+    row.addEventListener('mouseenter', e => {
+      const pctHigh = Math.round((d['2']+d['3'])/d.total*100);
+      showTooltip(e, `<div class="tt-term">${term}</div>
+        <div class="tt-row"><span>Total mentions</span><strong>${d.total}</strong></div>
+        <div class="tt-row"><span>Score 3 (strong)</span><strong>${d['3']}</strong></div>
+        <div class="tt-row"><span>Score 2 (present)</span><strong>${d['2']}</strong></div>
+        <div class="tt-row"><span>Score 1 (weak)</span><strong>${d['1']}</strong></div>
+        <div class="tt-row"><span>% quality signal</span><strong>${pctHigh}%</strong></div>`);
+    });
+    row.addEventListener('mousemove', moveTooltip);
+    row.addEventListener('mouseleave', hideTooltip);
+
+    wrap.appendChild(row);
+  });
+}
+
+/* ════════ INIT ════════ */
+renderLadder();
+renderHeatmap();
+renderSignal();
+</script>
+</body>
+</html>
