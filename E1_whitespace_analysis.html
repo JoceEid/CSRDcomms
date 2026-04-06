@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E1 Climate Communications — Whitespace Analysis</title>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #f9f8f6;
+    --surface:     #ffffff;
+    --border:      #e4e2dd;
+    --border-mid:  #ccc9c2;
+    --text:        #1a1917;
+    --text-mid:    #4a4844;
+    --text-muted:  #8a8782;
+    --accent:      #1a5c40;
+    --accent-lt:   #e8f3ed;
+    --accent-mid:  #2e7d5b;
+
+    /* quadrant palette */
+    --ts-fill:   #1d4ed8;   /* table stakes – blue */
+    --ts-bg:     #eff6ff;
+    --ts-text:   #1e3a8a;
+    --ns-fill:   #b45309;   /* noise – amber */
+    --ns-bg:     #fffbeb;
+    --ns-text:   #78350f;
+    --ws-fill:   #15803d;   /* whitespace – green */
+    --ws-bg:     #f0fdf4;
+    --ws-text:   #14532d;
+    --em-fill:   #6b7280;   /* emerging – gray */
+    --em-bg:     #f9fafb;
+    --em-text:   #374151;
+
+    --radius:    8px;
+    --radius-lg: 12px;
+    --shadow:    0 1px 3px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.05);
+    --panel-w:   400px;
+  }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ───────────────────────────────────────────────── */
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 16px;
+  }
+
+  .header-left h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+  }
+
+  .header-left p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: system-ui, sans-serif;
+    margin-top: 1px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── Left sidebar ─────────────────────────────────────────── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px;
+    gap: 20px;
+  }
+
+  .sidebar-section h3 {
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  /* search */
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 7px 10px 7px 30px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent-mid); }
+
+  .search-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: 13px;
+  }
+
+  /* quadrant filters */
+  .q-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .q-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--text-mid);
+    transition: background .12s;
+    width: 100%;
+  }
+
+  .q-btn:hover { background: var(--bg); }
+
+  .q-btn.active { background: var(--bg); font-weight: 600; color: var(--text); }
+
+  .q-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .q-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* signal filters */
+  .sig-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sig-btn {
+    padding: 5px 8px;
+    border-radius: var(--radius);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--text-mid);
+    text-align: left;
+    transition: background .12s;
+  }
+
+  .sig-btn:hover { background: var(--bg); }
+  .sig-btn.active { background: var(--bg); font-weight: 600; color: var(--text); }
+
+  /* stat cards */
+  .stat-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stat-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+  }
+
+  .stat-card .val {
+    font-family: system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-card .lbl {
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* top terms list */
+  .top-terms {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .top-term-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: system-ui, sans-serif;
+    font-size: 11.5px;
+    color: var(--text-mid);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .top-term-row:hover { color: var(--accent); }
+
+  .top-term-bar {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: .5;
+    min-width: 4px;
+  }
+
+  /* controls */
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .toggle input[type=checkbox] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* download btn */
+  .dl-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: border-color .12s, color .12s;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dl-btn:hover { border-color: var(--accent-mid); color: var(--accent); }
+
+  /* ── Center: matrix canvas ────────────────────────────────── */
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .matrix-container {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+  }
+
+  /* axis labels */
+  .axis-x-label, .axis-y-label {
+    position: absolute;
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: .04em;
+    pointer-events: none;
+  }
+
+  .axis-x-label {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .axis-y-label {
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    transform-origin: center;
+    white-space: nowrap;
+  }
+
+  /* SVG canvas */
+  #matrixSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* quadrant zone labels in SVG */
+  .q-zone-text {
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    opacity: .22;
+  }
+
+  /* dots */
+  .term-dot {
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+
+  .term-dot:hover circle { stroke-width: 2.5; }
+  .term-dot.faded { opacity: .2; }
+
+  /* dot labels */
+  .dot-label {
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    fill: var(--text-mid);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ── Tooltip ──────────────────────────────────────────────── */
+  #tooltip {
+    position: fixed;
+    background: var(--surface);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    min-width: 200px;
+    max-width: 280px;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity .1s;
+    font-family: system-ui, sans-serif;
+  }
+
+  #tooltip.visible { opacity: 1; }
+
+  .tt-term {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .tt-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    letter-spacing: .04em;
+  }
+
+  .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--text-mid);
+    padding: 2px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tt-row:last-of-type { border-bottom: none; }
+
+  .tt-row strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .tt-hint {
+    margin-top: 7px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── Right detail panel ───────────────────────────────────── */
+  #detailPanel {
+    width: var(--panel-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateX(100%);
+    transition: transform .2s ease;
+  }
+
+  #detailPanel.open {
+    transform: translateX(0);
+  }
+
+  .panel-head {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .panel-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .panel-term-name {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+    line-height: 1.2;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .close-btn:hover { color: var(--text); }
+
+  .panel-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .panel-meta-row span strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .panel-section h4 {
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .panel-section p {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  /* whitespace callout */
+  .ws-callout {
+    background: var(--ws-bg);
+    border: 1px solid #bbf7d0;
+    border-left: 3px solid var(--ws-fill);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+
+  .ws-callout .ws-label {
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ws-fill);
+    margin-bottom: 4px;
+  }
+
+  .ws-callout p {
+    font-size: 12.5px;
+    color: var(--ws-text);
+  }
+
+  /* companies list */
+  .company-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .company-tag {
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-mid);
+  }
+
+  /* examples */
+  .example-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .example-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    border-left: 3px solid var(--border-mid);
+  }
+
+  .example-card.score-3 { border-left-color: var(--ws-fill); }
+  .example-card.score-2 { border-left-color: var(--ts-fill); }
+  .example-card.score-1 { border-left-color: var(--border-mid); }
+
+  .example-snippet {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .example-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .quality-stars {
+    color: var(--accent-mid);
+    letter-spacing: 1px;
+    font-size: 10px;
+  }
+
+  /* onboarding banner */
+  .onboard-banner {
+    background: var(--accent-lt);
+    border: 1px solid #a7d7ba;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--accent);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .onboard-banner button {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--accent-mid);
+    font-size: 15px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  /* legend strip */
+  .legend-strip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+    padding: 0 4px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* badge helper */
+  .badge {
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: .04em;
+    display: inline-block;
+  }
+
+  .badge-ts  { background: var(--ts-bg);  color: var(--ts-text); }
+  .badge-ns  { background: var(--ns-bg);  color: var(--ns-text); }
+  .badge-ws  { background: var(--ws-bg);  color: var(--ws-text); }
+  .badge-em  { background: var(--em-bg);  color: var(--em-text); }
+
+  /* misc */
+  .vis-count {
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* threshold toggle */
+  .thresh-toggle {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .thresh-btn {
+    flex: 1;
+    padding: 5px 6px;
+    border: none;
+    background: transparent;
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .thresh-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+
+  .thresh-note {
+    font-family: system-ui, sans-serif;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-top: 6px;
+    padding: 0 2px;
+  }
+
+  .thresh-note strong {
+    color: var(--text-mid);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── HEADER ──────────────────────────────────────────────── -->
+  <header>
+    <div class="header-left">
+      <h1>E1 Climate Change — Communications Benchmark</h1>
+      <p>Exploring how peers communicate climate disclosures across 11 sustainability reports &middot; 813 included mentions</p>
+    </div>
+    <div class="header-right">
+      <span class="vis-count" id="visCount"></span>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
+    <aside class="sidebar">
+
+      <!-- Search -->
+      <div class="sidebar-section">
+        <h3>Search</h3>
+        <div class="search-wrap">
+          <span class="search-icon">&#9906;</span>
+          <input type="text" id="searchInput" placeholder="Find a term…" autocomplete="off">
+        </div>
+      </div>
+
+      <!-- Quadrant filter -->
+      <div class="sidebar-section">
+        <h3>Quadrant</h3>
+        <div class="q-filters">
+          <button class="q-btn active" data-q="all">
+            <span class="q-swatch" style="background: var(--border-mid)"></span>
+            All
+            <span class="q-count" id="cnt-all"></span>
+          </button>
+          <button class="q-btn" data-q="Table Stakes">
+            <span class="q-swatch" style="background: var(--ts-fill)"></span>
+            Table Stakes
+            <span class="q-count" id="cnt-ts"></span>
+          </button>
+          <button class="q-btn" data-q="Noise">
+            <span class="q-swatch" style="background: var(--ns-fill)"></span>
+            Noise
+            <span class="q-count" id="cnt-ns"></span>
+          </button>
+          <button class="q-btn" data-q="Whitespace">
+            <span class="q-swatch" style="background: var(--ws-fill)"></span>
+            Whitespace
+            <span class="q-count" id="cnt-ws"></span>
+          </button>
+          <button class="q-btn" data-q="Emerging">
+            <span class="q-swatch" style="background: var(--em-fill)"></span>
+            Emerging
+            <span class="q-count" id="cnt-em"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Signal band filter -->
+      <div class="sidebar-section">
+        <h3>Signal strength</h3>
+        <div class="sig-filters">
+          <button class="sig-btn active" data-s="all">All signals</button>
+          <button class="sig-btn" data-s="High">High quality</button>
+          <button class="sig-btn" data-s="Medium">Medium quality</button>
+          <button class="sig-btn" data-s="Low">Low quality</button>
+        </div>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="sidebar-section">
+        <h3>Overview</h3>
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="val" id="statTerms">—</div>
+            <div class="lbl">terms plotted</div>
+          </div>
+          <div class="stat-card">
+            <div class="val">11</div>
+            <div class="lbl">peer companies</div>
+          </div>
+          <div class="stat-card">
+            <div class="val">813</div>
+            <div class="lbl">included mentions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 5 by volume -->
+      <div class="sidebar-section">
+        <h3>Top 5 by volume</h3>
+        <div class="top-terms" id="topTermsList"></div>
+      </div>
+
+      <!-- Threshold mode -->
+      <div class="sidebar-section">
+        <h3>Quadrant method</h3>
+        <div class="thresh-toggle">
+          <button class="thresh-btn" data-thresh="fixed" id="tbFixed">Fixed<br>vol&ge;30, q&ge;1.3</button>
+          <button class="thresh-btn active" data-thresh="median" id="tbMedian">Relative<br>median split</button>
+        </div>
+        <p class="thresh-note" id="threshNote"></p>
+      </div>
+
+      <!-- Controls -->
+      <div class="sidebar-section">
+        <h3>Display</h3>
+        <label class="toggle">
+          <input type="checkbox" id="showLabels" checked>
+          <span style="font-family: system-ui, sans-serif; font-size: 12px; color: var(--text-mid);">Show term labels</span>
+        </label>
+      </div>
+
+      <!-- Download -->
+      <div class="sidebar-section">
+        <button class="dl-btn" id="downloadBtn">
+          &#8659; Download filtered CSV
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- ── CENTER CANVAS ───────────────────────────────────────── -->
+    <div class="canvas-wrap">
+
+      <!-- Onboarding note -->
+      <div class="onboard-banner" id="onboardBanner">
+        <span>&#9432;</span>
+        <span>This prototype explores how peer companies communicate E1 climate disclosures — highlighting where language is <strong>saturated</strong>, <strong>weak</strong>, or <strong>underdeveloped</strong>. Click any point to explore.</span>
+        <button onclick="document.getElementById('onboardBanner').remove()">&#215;</button>
+      </div>
+
+      <!-- Legend -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; flex-shrink: 0;">
+        <div class="legend-strip">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--ts-fill)"></div>Table Stakes — high volume, high quality</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--ns-fill)"></div>Noise — high volume, lower quality</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--ws-fill)"></div>Whitespace — lower volume, high quality</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--em-fill)"></div>Emerging — low volume, low quality</div>
+        </div>
+        <div style="font-family: system-ui, sans-serif; font-size: 11px; color: var(--text-muted);">Point size = volume of mentions</div>
+      </div>
+
+      <!-- Matrix -->
+      <div class="matrix-container" id="matrixContainer">
+        <svg id="matrixSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="axis-x-label">Volume of peer mentions →</div>
+        <div class="axis-y-label">Avg. communication quality →</div>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT DETAIL PANEL ──────────────────────────────────── -->
+    <div id="detailPanel">
+      <div class="panel-head">
+        <div class="panel-head-top">
+          <div class="panel-term-name" id="panelTermName">—</div>
+          <button class="close-btn" id="closePanelBtn">&#215;</button>
+        </div>
+        <div class="panel-meta-row" id="panelMeta"></div>
+        <div id="panelBadge"></div>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </div>
+
+  </div><!-- /.main -->
+</div><!-- /.shell -->
+
+<!-- Tooltip -->
+<div id="tooltip"></div>
+
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   DATA  — embedded from E1_term_mentions_mvp_v3.csv + filter
+   ════════════════════════════════════════════════════════════════ */
+const RAW = {"energy efficiency":{"volume":51,"companies":["3M","Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":11,"avg_q":1.2,"max_q":2.0,"quadrant":"Noise","signal":"Medium","examples":[{"s":"And we continued to manage our product portfolio, upgrade technologies, and improve energy efficiency across our facilities.","c":"3M","q":2},{"s":"Reducing our operational impact continued — cross-site equipment upgrade yields energy savings in Belgium. Amcor's Roeselare site initiated a project in mid-2024 to replace aging trim blowers with high-speed, energy-efficient models.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"We continued to reduce emissions through this program, which leverages a global, cross-business team of Site Energy Champions to improve energy efficiency and reduce GHG emissions in our facilities.","c":"DuPont 2025 Sustainability Report","q":2},{"s":"Developing sustainable construction to accelerate the sector's contribution to carbon neutrality requires a shift to new construction methods, in particular lightweight construction, the renovation of existing buildings to improve energy efficiency.","c":"SaintGobain","q":2}]},"emissions reduction":{"volume":58,"companies":["3M","Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY"],"company_count":9,"avg_q":1.31,"max_q":3.0,"quadrant":"Table Stakes","signal":"Medium","examples":[{"s":"Amcor remains on-track to achieve our near-term science-based targets — reduce Scope 3 emissions by 32% by 2033.","c":"Amcor FY 2025 Sustainability Report","q":3},{"s":"We also ultimately expect our suppliers to set their own science-based targets or similarly ambitious goals to reduce GHG emissions.","c":"Amcor FY 2025 Sustainability Report","q":3},{"s":"To support our climate commitments, we have developed a Decarbonization Roadmap that outlines the key levers to reduce emissions across our global business.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"This represents a 4% reduction compared with FY24 and a 20% reduction from our FY22 science-based targets baseline, putting us on track to achieve our near-term science-based targets.","c":"Amcor FY 2025 Sustainability Report","q":2}]},"climate risk":{"volume":40,"companies":["3M","Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":10,"avg_q":1.23,"max_q":3.0,"quadrant":"Noise","signal":"Medium","examples":[{"s":"3M will assess climate-related risks as a part of our analysis of physical risk to our manufacturing as climate modeling advances and as acquisitions or divestitures require.","c":"3M","q":2},{"s":"DuPont monitors the external price of carbon and uses carbon pricing systems to assess and manage climate-related risks and opportunities, enabling us to evaluate the financial implications of carbon emissions on our operations.","c":"DuPont 2025 Sustainability Report","q":2},{"s":"The results of this analysis help LANXESS to identify, assess and mitigate physical climate-related risks at the sites and adapt the company to current and future climate risks.","c":"LANXESS Sustainability Report 2024","q":2}]},"climate targets":{"volume":19,"companies":["3M","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","SaintGobain","TORAY"],"company_count":7,"avg_q":1.21,"max_q":2.0,"quadrant":"Emerging","signal":"Medium","examples":[{"s":"In June 2024, Ansell formally submitted our letter of commitment to SBTi, confirming our intention to set near-term and long-term science-based GHG emission reduction targets, including for our Scope 3 value chain emissions.","c":"Ansell Sustainability Report 2025","q":2},{"s":"I am particularly proud that we launched our SBTi-approved Net-Zero commitment for 2045 and set ambitious near-term climate targets for 2030.","c":"Henkel Sustainability Report 2024","q":2},{"s":"Decarbonization of the construction and use of buildings is essential to achieve the greenhouse gas emission reduction targets that governments have set for themselves.","c":"SaintGobain","q":2}]},"greenhouse gas emissions":{"volume":249,"companies":["3M","Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":11,"avg_q":1.08,"max_q":2.0,"quadrant":"Noise","signal":"Low","examples":[{"s":"Our Global Management Team reviews the outcomes of QSRs on a quarterly basis, including assessing progress toward company-level targets for reducing GHG emissions, portfolio recyclability and the use of recycled content.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"Our targets cover Scope 1, 2 and relevant Scope 3 emissions and support our commitment to reaching net-zero greenhouse gas emissions by FY45.","c":"Ansell Sustainability Report 2025","q":2}]},"process efficiency":{"volume":11,"companies":["3M","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":8,"avg_q":1.0,"max_q":1.0,"quadrant":"Emerging","signal":"Low","examples":[{"s":"With its advanced technologies, the new line is a big step in our commitment to operational efficiency and sustainability.","c":"3M","q":1},{"s":"These continuous improvement processes are based primarily on knowledge transfer and competence building with respect to process optimization, resource efficiency and environmental and social standards.","c":"Henkel Sustainability Report 2024","q":1}]},"carbon removal":{"volume":5,"companies":["3M","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024"],"company_count":4,"avg_q":1.0,"max_q":1.0,"quadrant":"Emerging","signal":"Low","examples":[{"s":"Our internal 3M Carbon Credit Standard provides rigor and clarity on when, why, and how business teams may use carbon credits.","c":"3M","q":1},{"s":"Henkel is driving the transition to renewable raw materials, including recycled materials, bio-based materials and materials derived from carbon capture and utilization.","c":"Henkel Sustainability Report 2024","q":1},{"s":"Among the solutions partners are working on: removing contaminants from oil in the chemical recycling process, helping to prevent corrosion in pipelines used for carbon capture and storage.","c":"EcoLab 2024","q":1}]},"Scope 3":{"volume":82,"companies":["3M","Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":11,"avg_q":1.32,"max_q":2.0,"quadrant":"Table Stakes","signal":"Medium","examples":[{"s":"These efforts help reduce Scope 3 emissions associated with purchased goods and services, which represent the largest share of Amcor's total carbon footprint.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"Weight reduction and reducing the gauge cut the volume of materials required per unit, while switching to lower-carbon materials often helps to reduce Scope 3 emissions tied to purchased goods and services.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"Hosting a Supplier Sustainability Summit to educate suppliers about Amcor's sustainability priorities and engage with them on opportunities to reduce Scope 3 GHG emissions.","c":"Amcor FY 2025 Sustainability Report","q":2}]},"renewable energy":{"volume":86,"companies":["3M","Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":11,"avg_q":1.36,"max_q":3.0,"quadrant":"Table Stakes","signal":"Medium","examples":[{"s":"We achieved progress in FY25 through a combination of direct power purchase agreements, virtual power purchase agreements and renewable energy certificates.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"As part of our strategy to increase renewable energy in our supply mix, we prioritise green energy whenever it is available from the regional electrical grid, despite higher incremental costs.","c":"Ansell Sustainability Report 2025","q":3},{"s":"Increasing renewable energy: to transition plants away from fossil fuels and support our journey to 100% renewable energy by FY40, we have made major investments in renewable sources of energy.","c":"Ansell Sustainability Report 2025","q":2}]},"transition fuels":{"volume":34,"companies":["3M","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":9,"avg_q":1.0,"max_q":1.0,"quadrant":"Noise","signal":"Low","examples":[{"s":"Advanced catalyst technology for hydrogen: at 3M, we're innovating technologies that create cost efficiencies at both ends of the hydrogen production and storage lifecycle.","c":"3M","q":1},{"s":"Our breakthrough technologies received top sustainability awards for advancing safe, clean water and green hydrogen production.","c":"DuPont 2025 Sustainability Report","q":1}]},"net zero":{"volume":29,"companies":["Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","TORAY","Wacker"],"company_count":9,"avg_q":1.93,"max_q":3.0,"quadrant":"Whitespace","signal":"High","examples":[{"s":"Our actions have garnered an A- CDP Climate score for the second consecutive year and provide us with a clear pathway to achieving our commitment of net-zero emissions by 2050.","c":"DuPont 2025 Sustainability Report","q":2},{"s":"Developing a net-zero roadmap by determining science-based targets to achieve net-zero emissions is of critical importance.","c":"Henkel Sustainability Report 2024","q":2},{"s":"Net Zero Value Chain: climate neutrality for the value chain by 2050. LANXESS also strives to achieve net zero status in its entire value chain by 2050.","c":"LANXESS Sustainability Report 2024","q":3},{"s":"Those efforts exemplify how we implement our Decarbonization Roadmap, reducing emissions across the business to achieve our net zero by 2050 ambitions.","c":"Amcor FY 2025 Sustainability Report","q":2}]},"climate strategy":{"volume":6,"companies":["Amcor FY 2025 Sustainability Report","DuPont 2025 Sustainability Report","Henkel Sustainability Report 2024"],"company_count":3,"avg_q":1.5,"max_q":2.0,"quadrant":"Whitespace","signal":"Medium","examples":[{"s":"These commitments are designed to cap total emissions regardless of business growth and align our climate strategy with the global ambition to limit warming to 1.5°C.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"Henkel's transition plan is a key component of the climate strategy, which provides for an end-to-end organizational and cultural shift toward net-zero.","c":"Henkel Sustainability Report 2024","q":2}]},"Scope 2":{"volume":9,"companies":["Amcor FY 2025 Sustainability Report","EcoLab 2024","Wacker"],"company_count":3,"avg_q":1.33,"max_q":2.0,"quadrant":"Whitespace","signal":"Medium","examples":[{"s":"These efforts directly reduce our Scope 2 emissions by replacing grid electricity with lower-carbon alternatives.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"Scope 2 emission factors for most countries are sourced from the Revised IPCC Guidelines for National Greenhouse Gas Inventories: Reference Manual.","c":"Amcor FY 2025 Sustainability Report","q":2}]},"Scope 1":{"volume":47,"companies":["Amcor FY 2025 Sustainability Report","Ansell Sustainability Report 2025","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":9,"avg_q":1.4,"max_q":2.0,"quadrant":"Table Stakes","signal":"Medium","examples":[{"s":"Globally, approximately 3% of our Scope 1 emissions were covered under an emissions-limiting regulation or program intended to directly limit or reduce emissions.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"We do not use emission offsets to meet our reduction targets, as we prefer to focus our resources on initiatives to directly reduce our operational emissions.","c":"Amcor FY 2025 Sustainability Report","q":2},{"s":"It reduces Amcor's Scope 1 and 2 GHG emissions, presents an opportunity to reduce costs and supports the development of renewable energy infrastructure.","c":"Amcor FY 2025 Sustainability Report","q":2}]},"supplier decarbonization":{"volume":9,"companies":["Amcor FY 2025 Sustainability Report","DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024"],"company_count":4,"avg_q":1.0,"max_q":1.0,"quadrant":"Emerging","signal":"Low","examples":[{"s":"We continue to expand our global strategic supplier engagement program to advance progress on climate, supplier diversity, DE&I, and other sustainability priorities.","c":"DuPont 2025 Sustainability Report","q":1},{"s":"Moving into 2025, we will continue to drive progress toward our targets, while further deepening the integration of sustainability across our portfolio and our supplier engagement approach.","c":"Henkel Sustainability Report 2024","q":1}]},"climate disclosure":{"volume":1,"companies":["Ansell Sustainability Report 2025"],"company_count":1,"avg_q":2.0,"max_q":2.0,"quadrant":"Whitespace","signal":"High","examples":[{"s":"Climate risks are integrated and assessed in Ansell's Enterprise Risk Dashboard, scenario analysis framework and TCFD reporting.","c":"Ansell Sustainability Report 2025","q":2}]},"scenario analysis":{"volume":10,"companies":["Ansell Sustainability Report 2025","DuPont 2025 Sustainability Report","Henkel Sustainability Report 2024","Solvay AIR 2024","TORAY","Wacker"],"company_count":6,"avg_q":1.1,"max_q":2.0,"quadrant":"Emerging","signal":"Low","examples":[{"s":"The entity shall use climate-related scenario analysis to assess its climate resilience using an approach that is commensurate with the entity's circumstances.","c":"TORAY","q":2}]},"electrification":{"volume":6,"companies":["DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","Solvay AIR 2024","TORAY"],"company_count":5,"avg_q":1.0,"max_q":1.0,"quadrant":"Emerging","signal":"Low","examples":[{"s":"DuPont develops materials that support the reliable operation of electric vehicles and the electrification of air, rail, and other advanced modes of transportation.","c":"DuPont 2025 Sustainability Report","q":1},{"s":"The electrification effort is expanding across California, and by 2025, Ecolab will have updated every vehicle used by our field associates to serve customers each day.","c":"EcoLab 2024","q":1}]},"carbon accounting":{"volume":3,"companies":["DuPont 2025 Sustainability Report"],"company_count":1,"avg_q":1.0,"max_q":1.0,"quadrant":"Emerging","signal":"Low","examples":[{"s":"DuPont focuses on product-level GHG accounting through life cycle assessments (LCA) and product carbon footprint (PCF) analysis.","c":"DuPont 2025 Sustainability Report","q":1},{"s":"The integration of GHG accounting, LCAs, and PCF analyses drives business value and enhances DuPont's sustainability initiatives.","c":"DuPont 2025 Sustainability Report","q":1}]},"climate roadmap":{"volume":45,"companies":["DuPont 2025 Sustainability Report","EcoLab 2024","Henkel Sustainability Report 2024","LANXESS Sustainability Report 2024","SaintGobain","Solvay AIR 2024","TORAY","Wacker"],"company_count":8,"avg_q":1.07,"max_q":2.0,"quadrant":"Noise","signal":"Low","examples":[{"s":"A specific approach has been adopted for major acquisitions, ensuring the carbon impact is compatible with Saint-Gobain's direct and indirect emissions roadmap.","c":"SaintGobain","q":2},{"s":"Progress in implementing the transition plan: the locked-in emissions are well identified and addressed in our roadmap and do not jeopardize our commitments.","c":"Solvay AIR 2024","q":2}]},"carbon offsets":{"volume":4,"companies":["SaintGobain","Solvay AIR 2024","Wacker"],"company_count":3,"avg_q":1.0,"max_q":1.0,"quadrant":"Emerging","signal":"Low","examples":[{"s":"At least 90% of this objective will be achieved through the sustainable transformation of its industrial processes and value chain, and less than 10% through carbon sequestration offsetting measures.","c":"SaintGobain","q":1}]},"PPA":{"volume":2,"companies":["Wacker"],"company_count":1,"avg_q":1.5,"max_q":2.0,"quadrant":"Whitespace","signal":"Medium","examples":[{"s":"As the own use exemption rules do not apply to this physical PPA, it is accounted for as a derivative.","c":"Wacker","q":2}]},"carbon intensity":{"volume":5,"companies":["EcoLab 2024","TORAY"],"company_count":2,"avg_q":1.6,"max_q":2.0,"quadrant":"Whitespace","signal":"Medium","examples":[{"s":"The Group set an interim target of reducing greenhouse gas emissions per unit of revenue by 20% by fiscal 2022 compared with fiscal 2013.","c":"TORAY","q":2},{"s":"Toray Industries is reliably meeting its legal mandate to reduce CO₂ emissions intensity by an average of at least 1% every year.","c":"TORAY","q":2}]},"climate policy":{"volume":1,"companies":["EcoLab 2024"],"company_count":1,"avg_q":2.0,"max_q":2.0,"quadrant":"Whitespace","signal":"High","examples":[{"s":"These include a diverse set of stakeholders which focus on water-related and climate mitigation issues to influence climate policy aligned with the Paris Agreement through advocacy efforts.","c":"EcoLab 2024","q":2}]}};
+
+/* ════════════════════════════════════════════════════════════════
+   INTERPRETATION — strategic insight per quadrant + per term
+   ════════════════════════════════════════════════════════════════ */
+const INSIGHTS = {
+  "Table Stakes": {
+    what: "Peers communicate this concept widely and with reasonable substance. It is expected in any credible climate disclosure.",
+    missing: "Differentiation is difficult — most reporters cover the basics. Depth of specificity, metrics, and accountability mechanisms vary.",
+    opp: "Focus on quality over coverage. Specific targets, verified data, and concrete actions stand out in a saturated space."
+  },
+  "Noise": {
+    what: "This concept appears frequently across peer reports, but communication quality is generally low — often boilerplate, definitional, or table-driven.",
+    missing: "Narrative substance and strategic framing are largely absent. Reports mention the concept without explaining what it means for the company's direction.",
+    opp: "Strong narrative framing around this topic could cut through the noise. Avoid generic statements; anchor to company-specific data and context."
+  },
+  "Whitespace": {
+    what: "Few peers address this concept substantively, but those who do communicate it with real quality — specific, credible, and strategically framed.",
+    missing: "The field has not converged on a standard approach. Most companies leave this space underdeveloped or mention it only in passing.",
+    opp: "Genuine differentiation opportunity. Developing a clear, substantive position on this concept before peers do could establish a communications advantage."
+  },
+  "Emerging": {
+    what: "This concept appears infrequently and with low signal quality. It is not yet part of the standard climate disclosure vocabulary for this peer set.",
+    missing: "Limited evidence of strategic intent or structured reporting. Early-stage mentions tend to be incidental or embedded in broader context.",
+    opp: "Monitor for regulatory or stakeholder-driven demand. If this concept becomes a disclosure expectation, early investment in language development could pay off."
+  }
+};
+
+/* Per-term overrides for interpretation */
+const TERM_NOTES = {
+  "net zero": "Net zero is the clearest whitespace signal in this dataset — 9 of 11 peers mention it, but avg quality scores are the highest (1.93). Peers who address it do so with real specificity: SBTi commitments, 2050 pathways, CDP scores.",
+  "greenhouse gas emissions": "The dominant Noise term — 249 mentions across all 11 companies, but avg quality of only 1.08. Ubiquitous in disclosure tables and boilerplate reporting language, rarely framed with strategic intent.",
+  "renewable energy": "Table Stakes territory with a wide quality range (avg 1.36, max 3.0). Leaders reference specific mechanisms (VPPAs, RECs, internal toolkits) while laggards make vague commitments.",
+  "Scope 3": "All 11 peers mention Scope 3, but depth varies significantly. The most credible examples link Scope 3 to specific material categories, supply chain engagement, and near-term reduction targets.",
+  "climate strategy": "Only 3 companies discuss climate strategy explicitly as a concept. Those who do frame it as an integrated organizational commitment — not just a list of targets.",
+  "carbon intensity": "A whitespace opportunity: only 2 companies use intensity-based metrics, but both do so with specificity and regulatory grounding. Intensity targets may become a more expected disclosure element.",
+  "scenario analysis": "Mentioned by 6 companies but with low signal quality — mostly regulatory reference text. Few examples demonstrate genuine strategic scenario work embedded in business decisions.",
+  "supplier decarbonization": "Low volume and low quality. Most peer evidence points to engagement activities rather than structured supplier emissions programs. A gap in credible peer coverage.",
+  "PPA": "Only Wacker addresses Power Purchase Agreements as a distinct concept. An underexplored mechanism given its role in Scope 2 abatement strategies."
+};
+
+/* ════════════════════════════════════════════════════════════════
+   CONFIG
+   ════════════════════════════════════════════════════════════════ */
+const QCOL = {
+  "Table Stakes": "#1d4ed8",
+  "Noise":        "#b45309",
+  "Whitespace":   "#15803d",
+  "Emerging":     "#6b7280"
+};
+
+/* ════════════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════════════ */
+let state = {
+  quadrantFilter: "all",
+  signalFilter:   "all",
+  searchQuery:    "",
+  showLabels:     true,
+  selectedTerm:   null,
+  thresholdMode:  "median"   /* "fixed" | "median" */
+};
+
+/* ════════════════════════════════════════════════════════════════
+   HELPERS
+   ════════════════════════════════════════════════════════════════ */
+const terms = Object.keys(RAW);
+const maxVol = Math.max(...terms.map(t => RAW[t].volume));
+
+/* Compute thresholds dynamically based on mode */
+function getThresholds() {
+  const vols = terms.map(t => RAW[t].volume).sort((a,b) => a-b);
+  const quals = terms.map(t => RAW[t].avg_q).sort((a,b) => a-b);
+  const median = arr => arr.length % 2 === 0
+    ? (arr[arr.length/2-1] + arr[arr.length/2]) / 2
+    : arr[Math.floor(arr.length/2)];
+
+  if (state.thresholdMode === "median") {
+    return { vol: median(vols), q: median(quals) };
+  } else {
+    return { vol: 30, q: 1.3 };
+  }
+}
+
+/* Derive quadrant for a term given current threshold mode */
+function deriveQuadrant(term) {
+  const d = RAW[term];
+  const { vol, q } = getThresholds();
+  const vHigh = d.volume >= vol;
+  const qHigh = d.avg_q  >= q;
+  if (vHigh && qHigh)   return "Table Stakes";
+  if (vHigh && !qHigh)  return "Noise";
+  if (!vHigh && qHigh)  return "Whitespace";
+  return "Emerging";
+}
+
+/* Derive signal band from avg_q relative to thresholds */
+function deriveSignal(term) {
+  const q = RAW[term].avg_q;
+  if (q >= 1.8) return "High";
+  if (q >= 1.2) return "Medium";
+  return "Low";
+}
+
+function isVisible(term) {
+  const d = RAW[term];
+  const q = deriveQuadrant(term);
+  if (state.quadrantFilter !== "all" && q !== state.quadrantFilter) return false;
+  if (state.signalFilter   !== "all" && deriveSignal(term) !== state.signalFilter) return false;
+  if (state.searchQuery) {
+    const sq = state.searchQuery.toLowerCase();
+    if (!term.toLowerCase().includes(sq)) return false;
+  }
+  return true;
+}
+
+function visibleTerms() { return terms.filter(isVisible); }
+
+function stars(n) {
+  const full = Math.round(n);
+  return "●".repeat(full) + "○".repeat(3 - full);
+}
+
+function badgeClass(q) {
+  return { "Table Stakes":"ts", Noise:"ns", Whitespace:"ws", Emerging:"em" }[q] || "em";
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SVG MATRIX
+   ════════════════════════════════════════════════════════════════ */
+const ns = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("matrixSvg");
+let dotMap = {}; /* term → <g> element */
+
+function renderMatrix() {
+  svg.innerHTML = "";
+
+  const W = svg.clientWidth  || svg.getBoundingClientRect().width;
+  const H = svg.clientHeight || svg.getBoundingClientRect().height;
+  if (!W || !H) return;
+
+  const PAD = { top: 30, right: 30, bottom: 40, left: 50 };
+  const plotW = W - PAD.left - PAD.right;
+  const plotH = H - PAD.top  - PAD.bottom;
+
+  /* defs */
+  const defs = document.createElementNS(ns, "defs");
+  svg.appendChild(defs);
+
+  /* background quadrant zones */
+  const zones = [
+    { x: PAD.left,           y: PAD.top,              w: plotW/2, h: plotH/2, label: "Whitespace",   color: "#15803d", lx: PAD.left+12,            ly: PAD.top+16 },
+    { x: PAD.left+plotW/2,   y: PAD.top,              w: plotW/2, h: plotH/2, label: "Table Stakes", color: "#1d4ed8", lx: PAD.left+plotW/2+plotW/4, ly: PAD.top+16 },
+    { x: PAD.left,           y: PAD.top+plotH/2,      w: plotW/2, h: plotH/2, label: "Emerging",     color: "#6b7280", lx: PAD.left+12,            ly: PAD.top+plotH/2+20 },
+    { x: PAD.left+plotW/2,   y: PAD.top+plotH/2,      w: plotW/2, h: plotH/2, label: "Noise",        color: "#b45309", lx: PAD.left+plotW/2+plotW/4, ly: PAD.top+plotH/2+20 },
+  ];
+
+  zones.forEach(z => {
+    const r = document.createElementNS(ns, "rect");
+    r.setAttribute("x", z.x); r.setAttribute("y", z.y);
+    r.setAttribute("width", z.w); r.setAttribute("height", z.h);
+    r.setAttribute("fill", z.color); r.setAttribute("opacity", "0.04");
+    svg.appendChild(r);
+
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", z.lx); t.setAttribute("y", z.ly);
+    t.setAttribute("fill", z.color);
+    t.setAttribute("class", "q-zone-text");
+    t.textContent = z.label;
+    svg.appendChild(t);
+  });
+
+  /* threshold divider lines — track actual thresholds, not always midpoint */
+  const thresh = getThresholds();
+  const vLineX = PAD.left + (thresh.vol / maxVol) * plotW;
+  const hLineY = PAD.top  + plotH - ((thresh.q - 1) / 2) * plotH;
+
+  const hLine = document.createElementNS(ns, "line");
+  hLine.setAttribute("x1", PAD.left); hLine.setAttribute("y1", hLineY);
+  hLine.setAttribute("x2", PAD.left+plotW); hLine.setAttribute("y2", hLineY);
+  hLine.setAttribute("stroke", "#d4d0c8"); hLine.setAttribute("stroke-width", "1");
+  hLine.setAttribute("stroke-dasharray", "4 4");
+  svg.appendChild(hLine);
+
+  const vLine = document.createElementNS(ns, "line");
+  vLine.setAttribute("x1", vLineX); vLine.setAttribute("y1", PAD.top);
+  vLine.setAttribute("x2", vLineX); vLine.setAttribute("y2", PAD.top+plotH);
+  vLine.setAttribute("stroke", "#d4d0c8"); vLine.setAttribute("stroke-width", "1");
+  vLine.setAttribute("stroke-dasharray", "4 4");
+  svg.appendChild(vLine);
+
+  /* threshold value labels on axes */
+  const vTick = document.createElementNS(ns, "text");
+  vTick.setAttribute("x", vLineX); vTick.setAttribute("y", PAD.top+plotH+14);
+  vTick.setAttribute("text-anchor", "middle");
+  vTick.setAttribute("fill", "#aaa");
+  vTick.style.cssText = "font-family:system-ui,sans-serif;font-size:9px";
+  vTick.textContent = "▲ " + thresh.vol;
+  svg.appendChild(vTick);
+
+  const hTick = document.createElementNS(ns, "text");
+  hTick.setAttribute("x", PAD.left - 6); hTick.setAttribute("y", hLineY + 4);
+  hTick.setAttribute("text-anchor", "end");
+  hTick.setAttribute("fill", "#aaa");
+  hTick.style.cssText = "font-family:system-ui,sans-serif;font-size:9px";
+  hTick.textContent = thresh.q.toFixed(2) + " ◀";
+  svg.appendChild(hTick);
+
+  /* axis ticks */
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+    const x = PAD.left + v * plotW;
+    const tick = document.createElementNS(ns, "line");
+    tick.setAttribute("x1", x); tick.setAttribute("y1", PAD.top+plotH);
+    tick.setAttribute("x2", x); tick.setAttribute("y2", PAD.top+plotH+4);
+    tick.setAttribute("stroke", "#ccc"); tick.setAttribute("stroke-width","1");
+    svg.appendChild(tick);
+  });
+
+  [1.0, 1.5, 2.0, 2.5, 3.0].forEach(v => {
+    const norm = (v - 1) / 2;
+    const y = PAD.top + plotH - norm * plotH;
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", PAD.left - 6); t.setAttribute("y", y+4);
+    t.setAttribute("text-anchor", "end");
+    t.setAttribute("fill", "#aaa");
+    t.style.cssText = "font-family:system-ui,sans-serif;font-size:10px";
+    t.textContent = v.toFixed(1);
+    svg.appendChild(t);
+  });
+
+  /* dots */
+  dotMap = {};
+  const used = [];
+
+  terms.forEach(term => {
+    const d = RAW[term];
+    const visible = isVisible(term);
+    const quadrant = deriveQuadrant(term);
+
+    /* normalise position */
+    const normVol = d.volume / maxVol;
+    const normQ   = (d.avg_q - 1) / 2; /* 1–3 → 0–1 */
+
+    let cx = PAD.left + normVol * plotW;
+    let cy = PAD.top  + plotH - normQ * plotH;
+
+    /* gentle jitter to reduce overlap */
+    let attempts = 0;
+    while (attempts < 40) {
+      let clash = false;
+      for (const p of used) {
+        const dx = cx - p.x, dy = cy - p.y;
+        if (Math.sqrt(dx*dx + dy*dy) < 20) { clash = true; break; }
+      }
+      if (!clash) break;
+      cx += (Math.random() - .5) * 28;
+      cy += (Math.random() - .5) * 28;
+      cx = Math.max(PAD.left+8, Math.min(PAD.left+plotW-8, cx));
+      cy = Math.max(PAD.top+8,  Math.min(PAD.top+plotH-8,  cy));
+      attempts++;
+    }
+    used.push({ x: cx, y: cy });
+
+    /* radius: 7–22 based on volume */
+    const r = 7 + (d.volume / maxVol) * 15;
+    const col = QCOL[quadrant];
+
+    const g = document.createElementNS(ns, "g");
+    g.setAttribute("class", "term-dot" + (visible ? "" : " faded"));
+    g.setAttribute("data-term", term);
+    g.style.cursor = "pointer";
+
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", cx); circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r);
+    circle.setAttribute("fill", col);
+    circle.setAttribute("fill-opacity", visible ? "0.82" : "0.15");
+    circle.setAttribute("stroke", "#fff");
+    circle.setAttribute("stroke-width", state.selectedTerm === term ? "3" : "1.5");
+
+    const label = document.createElementNS(ns, "text");
+    label.setAttribute("x", cx);
+    label.setAttribute("y", cy + r + 11);
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("class", "dot-label");
+    label.setAttribute("fill", visible ? "#4a4844" : "#ccc");
+    label.setAttribute("display", state.showLabels ? "" : "none");
+    label.textContent = term;
+
+    g.appendChild(circle);
+    g.appendChild(label);
+    svg.appendChild(g);
+    dotMap[term] = { g, circle, label, cx, cy };
+
+    /* events */
+    g.addEventListener("mouseenter", e => onDotHover(e, term));
+    g.addEventListener("mousemove",  e => moveTooltip(e));
+    g.addEventListener("mouseleave", hideTooltip);
+    g.addEventListener("click",      () => selectTerm(term));
+  });
+
+  updateStats();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   TOOLTIP
+   ════════════════════════════════════════════════════════════════ */
+const tooltip = document.getElementById("tooltip");
+
+function onDotHover(e, term) {
+  const d = RAW[term];
+  const quadrant = deriveQuadrant(term);
+  const bc = badgeClass(quadrant);
+  const coList = d.companies.slice(0, 5).join(", ") + (d.company_count > 5 ? ` +${d.company_count-5} more` : "");
+
+  tooltip.innerHTML = `
+    <div class="tt-term">${term}</div>
+    <span class="tt-badge badge badge-${bc}">${quadrant}</span>
+    <div class="tt-row"><span>Mentions</span><strong>${d.volume}</strong></div>
+    <div class="tt-row"><span>Avg quality</span><strong>${d.avg_q.toFixed(2)} / 3</strong></div>
+    <div class="tt-row"><span>Peak quality</span><strong>${d.max_q.toFixed(1)}</strong></div>
+    <div class="tt-row"><span>Signal</span><strong>${deriveSignal(term)}</strong></div>
+    <div class="tt-row"><span>Companies</span><strong>${d.company_count}</strong></div>
+    <div class="tt-hint">${coList}</div>
+    <div class="tt-hint" style="margin-top:6px;font-style:normal;font-weight:500;color:#1a5c40">Click to explore examples →</div>
+  `;
+  tooltip.classList.add("visible");
+  moveTooltip(e);
+}
+
+function moveTooltip(e) {
+  const off = 16;
+  let x = e.clientX + off, y = e.clientY + off;
+  const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+  if (x + tw > window.innerWidth  - 8) x = e.clientX - tw - off;
+  if (y + th > window.innerHeight - 8) y = e.clientY - th - off;
+  tooltip.style.left = x + "px";
+  tooltip.style.top  = y + "px";
+}
+
+function hideTooltip() {
+  tooltip.classList.remove("visible");
+}
+
+/* ════════════════════════════════════════════════════════════════
+   DETAIL PANEL
+   ════════════════════════════════════════════════════════════════ */
+const panel      = document.getElementById("detailPanel");
+const panelName  = document.getElementById("panelTermName");
+const panelMeta  = document.getElementById("panelMeta");
+const panelBadge = document.getElementById("panelBadge");
+const panelBody  = document.getElementById("panelBody");
+
+function selectTerm(term) {
+  state.selectedTerm = term;
+
+  /* update active dot highlight */
+  Object.entries(dotMap).forEach(([t, { circle }]) => {
+    circle.setAttribute("stroke-width", t === term ? "3" : "1.5");
+  });
+
+  const d = RAW[term];
+  const quadrant = deriveQuadrant(term);
+  const bc = badgeClass(quadrant);
+  const insight = INSIGHTS[quadrant];
+  const termNote = TERM_NOTES[term] || "";
+
+  panelName.textContent = term;
+
+  panelMeta.innerHTML = `
+    <span><strong>${d.volume}</strong> mentions</span>
+    <span><strong>${d.company_count}</strong> companies</span>
+    <span>avg quality <strong>${d.avg_q.toFixed(2)}</strong>/3</span>
+    <span>signal <strong>${deriveSignal(term)}</strong></span>
+  `;
+
+  panelBadge.innerHTML = `<span class="badge badge-${bc}">${quadrant}</span>`;
+
+  /* body */
+  let html = "";
+
+  /* whitespace callout */
+  if (quadrant === "Whitespace") {
+    html += `
+      <div class="ws-callout">
+        <div class="ws-label">&#9670; Whitespace opportunity</div>
+        <p>${termNote || "This concept is underrepresented in peer disclosures. High-quality communication here could represent a meaningful differentiation opportunity."}</p>
+      </div>`;
+  } else if (termNote) {
+    html += `
+      <div class="panel-section">
+        <h4>Analysis note</h4>
+        <p>${termNote}</p>
+      </div>`;
+  }
+
+  /* interpretation */
+  html += `
+    <div class="panel-section">
+      <h4>What peers do</h4>
+      <p>${insight.what}</p>
+    </div>
+    <div class="panel-section">
+      <h4>What is missing</h4>
+      <p>${insight.missing}</p>
+    </div>
+    <div class="panel-section">
+      <h4>Opportunity</h4>
+      <p>${insight.opp}</p>
+    </div>`;
+
+  /* companies */
+  html += `
+    <div class="panel-section">
+      <h4>Companies referencing this term (${d.company_count})</h4>
+      <div class="company-tags">
+        ${d.companies.map(c => `<span class="company-tag">${c}</span>`).join("")}
+      </div>
+    </div>`;
+
+  /* examples */
+  if (d.examples && d.examples.length) {
+    html += `<div class="panel-section"><h4>Peer examples (${d.examples.length} shown)</h4><div class="example-list">`;
+    d.examples.forEach(ex => {
+      html += `
+        <div class="example-card score-${ex.q}">
+          <div class="example-snippet">${ex.s}</div>
+          <div class="example-meta">
+            <span>${ex.c}</span>
+            <span class="quality-stars" title="Quality ${ex.q}/3">${stars(ex.q)}</span>
+          </div>
+        </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  panelBody.innerHTML = html;
+  panel.classList.add("open");
+}
+
+document.getElementById("closePanelBtn").addEventListener("click", () => {
+  panel.classList.remove("open");
+  state.selectedTerm = null;
+  Object.values(dotMap).forEach(({ circle }) => circle.setAttribute("stroke-width", "1.5"));
+});
+
+/* ════════════════════════════════════════════════════════════════
+   FILTERS
+   ════════════════════════════════════════════════════════════════ */
+document.querySelectorAll(".q-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".q-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.quadrantFilter = btn.dataset.q;
+    rerender();
+  });
+});
+
+document.querySelectorAll(".sig-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sig-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.signalFilter = btn.dataset.s;
+    rerender();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.searchQuery = e.target.value.trim();
+  rerender();
+});
+
+document.getElementById("showLabels").addEventListener("change", e => {
+  state.showLabels = e.target.checked;
+  Object.values(dotMap).forEach(({ label }) => {
+    label.setAttribute("display", state.showLabels ? "" : "none");
+  });
+});
+
+/* ════════════════════════════════════════════════════════════════
+   STATS & COUNTS
+   ════════════════════════════════════════════════════════════════ */
+function updateStats() {
+  const vis = visibleTerms();
+  document.getElementById("statTerms").textContent = vis.length;
+  document.getElementById("visCount").textContent  = vis.length + " / " + terms.length + " terms visible";
+
+  /* quadrant counts based on current threshold mode */
+  const qs = { "Table Stakes":0, Noise:0, Whitespace:0, Emerging:0 };
+  vis.forEach(t => qs[deriveQuadrant(t)]++);
+  document.getElementById("cnt-all").textContent = vis.length;
+  document.getElementById("cnt-ts").textContent  = qs["Table Stakes"];
+  document.getElementById("cnt-ns").textContent  = qs["Noise"];
+  document.getElementById("cnt-ws").textContent  = qs["Whitespace"];
+  document.getElementById("cnt-em").textContent  = qs["Emerging"];
+
+  /* update threshold note */
+  const t = getThresholds();
+  const note = document.getElementById("threshNote");
+  if (note) {
+    if (state.thresholdMode === "median") {
+      note.innerHTML = `Midpoint: <strong>vol &ge; ${t.vol}</strong> &middot; <strong>q &ge; ${t.q.toFixed(2)}</strong>. Splits evenly relative to this peer set.`;
+    } else {
+      note.innerHTML = `Fixed: <strong>vol &ge; 30</strong> &middot; <strong>q &ge; 1.3</strong>. Absolute thresholds — skews toward Emerging when data is sparse.`;
+    }
+  }
+}
+
+function renderTopTerms() {
+  const sorted = [...terms].sort((a,b) => RAW[b].volume - RAW[a].volume).slice(0, 5);
+  const maxV   = RAW[sorted[0]].volume;
+  const list   = document.getElementById("topTermsList");
+  list.innerHTML = sorted.map(t => {
+    const barW = Math.round((RAW[t].volume / maxV) * 80);
+    return `<div class="top-term-row" onclick="selectTerm('${t.replace("'","\\'")}')">
+      <div class="top-term-bar" style="width:${barW}px"></div>
+      <span>${t}</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">${RAW[t].volume}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ════════════════════════════════════════════════════════════════
+   DOWNLOAD CSV
+   ════════════════════════════════════════════════════════════════ */
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  const vis = visibleTerms();
+  const rows = [["term","quadrant","quadrant_method","signal","volume","company_count","avg_quality","max_quality","companies"]];
+  vis.forEach(t => {
+    const d = RAW[t];
+    rows.push([t, deriveQuadrant(t), state.thresholdMode, deriveSignal(t), d.volume, d.company_count, d.avg_q, d.max_q, d.companies.join("; ")]);
+  });
+  const csv  = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement("a"), { href: url, download: "E1_whitespace_filtered.csv" });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+/* ════════════════════════════════════════════════════════════════
+   RE-RENDER (filters change → re-fade dots, update stats)
+   ════════════════════════════════════════════════════════════════ */
+function rerender() {
+  /* update dot visibility in-place (faster than full re-render) */
+  Object.entries(dotMap).forEach(([term, { g, circle }]) => {
+    const vis = isVisible(term);
+    g.classList.toggle("faded", !vis);
+    circle.setAttribute("fill-opacity", vis ? "0.82" : "0.12");
+  });
+  updateStats();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   THRESHOLD TOGGLE
+   ════════════════════════════════════════════════════════════════ */
+document.querySelectorAll(".thresh-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".thresh-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.thresholdMode = btn.dataset.thresh;
+    /* full re-render needed — colors and divider lines change */
+    renderMatrix();
+  });
+});
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════════════════════ */
+function init() {
+  renderTopTerms();
+  renderMatrix();
+
+  /* re-render on resize */
+  const ro = new ResizeObserver(() => renderMatrix());
+  ro.observe(document.getElementById("matrixContainer"));
+}
+
+/* slight delay so layout is settled */
+setTimeout(init, 60);
+</script>
+</body>
+</html>
